@@ -1,0 +1,74 @@
+# The roots a visitor can make a word from. One per line:
+#
+#   root | before a consonant | before a vowel | said, before a consonant | said, before a vowel | gist | everyday words near it
+#
+# The root, its script, its tongue and its glyph come from YOUSPEAK's own list
+# (home/data/morphemes.min.json); this file adds only what a visitor needs.
+# In the spoken forms, capitals carry the stress and "-" ends a syllable.
+# A line starting with "=" opens a shelf. "+" marks a root that can only come first.
+#
+# Left out on purpose: brahman, haqq and kawil, which are names of the divine and
+# not ours to hand round as parts; gloria and com, which repeat doxa and syn;
+# stix, a punctuation mark.
+
+= Between people
+kin | kin | kin | KIN- | KIN- | family, born or chosen | family mother father mum dad parent parents child children son daughter brother sister grandmother grandfather friend friends friendship home house relative belong belonging marriage
+panim | panim | panim | pa-NEEM- | pa-NEE-m | face to face | face faces eye eyes look meet meeting conversation talk talking stranger smile presence present across table
+syn | syn | syn | SIN- | SI-n | together | together both shared share same us we two pair team side laughing joke
+choro | choro | chor | KOR-oh- | KOR- | many voices at once | crowd sing singing song music concert choir dance dancing party group people everyone stadium voices applause
+andros | andro | andr | AN-droh- | AN-dr | one person | person someone somebody anyone man woman myself alone self
+haphe | haphe | haph | HAF-ay- | HAF- | touch | touch touching hand hands hold holding hug skin warm kiss body near
+bhakti | bhakti | bhakti | BHUK-tee- | BHUK-tee- | devotion | love loving devoted devotion adore faithful loyal give care worship prayer heart pet dog cat
+compler | compler | compler | KOM-pler- | KOM-pler- | being made full | full fill filled complete whole enough satisfied finished puzzle
+allos | allo | all | AL-oh- | AL- | other, different | other different else foreign strange stranger outsider abroad not fitting
+
+= Light and beauty
+cand | cando | cand | KAN-doh- | KAN-d | warm, clear light | light warm warmth clear bright sun sunlight morning candle lamp glow gold window summer spring
+kallos | kallo | kall | KAL-oh- | KAL- | beauty | beautiful beauty lovely pretty perfect art painting flower flowers sky
+jamal | jamal | jamal | ja-MAHL- | ja-MAH-l | tender beauty | tender gentle soft sweet delicate kind kindness beauty baby
+phanes | phane | phan | FAN-eh- | FAN- | appearing | appear appearing appears show shine arrive arriving sudden suddenly first dawn new born newborn wake waking
+doxa | doxa | dox | DOX-ah- | DOX- | glory | glory proud pride praise win winning triumph honour honor success celebrate
+chul | chul | chul | CHOOL- | CHOO-l | the sacred | sacred holy church temple god prayer ritual soul spirit
+thauma | thauma | thaum | THAU-mah- | THAU-m | wonder | wonder amazed amazing astonished awe marvel magic strange universe stars star night ocean sea mountain
+
+= Time and change
+ana + | ana | an | an-ah- | an- | again, back | again back return returning repeat old once
+kairos | kairo | kair | KY-roh- | KY-r | the right moment | moment time now timing ready chance late early last before
+dhikr | dhikro | dhikr | THIK-roh- | THIK-r | remembering | remember remembering memory memories remembered past childhood forgot forget forgotten nostalgia photo photograph name song smell summer school
+meta | meta | met | MET-ah- | MET- | complete change | change changed changing become becoming transform different grow moved moving
+strophe | strophe | stroph | STROH-fay- | STROH-f | turning | turn turning corner leave leaving road direction decide decision page train
+anastro | anastro | anastr | an-AS-troh- | an-AS-tr | turning back | back regret undo reverse return wish mistake sorry
+klimax | klima | klimak | KLY-mah- | KLY-ma-k | step by step | slowly gradually step steps climb climbing build building grow growing rising learning
+stasis | stasi | stas | STAS-ee- | STAS- | standing still | still stopped stuck wait waiting frozen pause stay staying queue between platform
+morphe | morpha | morph | MOR-fah- | MOR-f | taking shape | shape form make making made create writing draw drawing idea
+nam | nam | nam | NAHM- | NAH-m | what was meant to be | fate destiny meant destined purpose calling chosen path future
+
+= Truth and seeming
+veri | veri | veri | VER-ee- | VER-ee- | truth | true truth honest honesty real really fact confess
+ortho | ortho | orth | OR-thoh- | OR-th | straight, right | right correct proper straight order tidy good
+kittu | kittu | kitt | KIT-oo- | KIT- | fairness | fair unfair justice injustice wrong wronged equal owed deserve angry anger rage
+dokim | dokim | dokim | DOK-im- | DOK-i-m | being tested | test tested testing exam trial prove proof difficult hard work effort try trying scared afraid fear nervous brave courage
+anagno | anagno | anagn | an-AG-noh- | an-AG-n | recognising | recognise recognize recognised realise realize familiar understand understood suddenly know known
+vide | vide | vid | VID-eh- | VID- | seeing | see seeing seen watch watching notice noticed noticing look eyes view
+parallax | paralla | parallax | pa-RAL-ah- | pa-ra-LAX- | seen from elsewhere | perspective distance view angle different side looking far away
+sema | sema | sem | SEE-mah- | SEE-m | a sign | sign signs meaning mean word words message letter language symbol book page story read reading
+diplos | diplo | dipl | DIP-loh- | DIP-l | two at once | two both double mixed torn contradiction same opposite
+seem | seem | seem | SEEM- | SEE-m | only looking so | seem seems pretend pretending fake appear mask polite
+sleight | sleight | sleight | SLITE- | SLY-t | a trick | trick tricked lie lies lied cheat deceive deceived manipulated betrayed betrayal
+lanthes | lanthe | lanth | LAN-theh- | LAN-th | going unnoticed | hidden hide hiding secret unseen unnoticed invisible ignored overlooked nobody lonely never know
+kalypt | kalypto | kalypt | ka-LIP-toh- | ka-LIP-t | wrapped up, covered | cover covered wrap wrapped blanket bed safe shelter protected inside rain
+
+= In the body and in the quiet
+a + | a | an | a- | an- | without | without not no never missing gone lost nothing empty absence
+en + | en | en | en- | en- | inside | inside within in deep inner
+algia | algia | algi | AL-jee-ah- | AL-jee- | an ache | ache aching hurt hurts pain painful sad sadness grief grieving mourning miss missing longing yearning lost loss cry crying tears sorrow heartbreak broken lonely goodbye died death funeral grave farewell parting
+sukh | sukh | sukh | SOOK- | SOO-kh | ordinary ease | happy happiness ease easy comfortable content contentment calm coffee tea sunday lazy relaxed relief nice pleasant food eating kitchen warm laugh laughing funny joke summer cosy
+hesych | hesycho | hesych | HES-ik-oh- | HES-i-k | deep quiet | quiet peace peaceful calm still silent silence snow night empty lake snowfall midnight
+tacit | tacit | tacit | TAS-it- | TAS-i-t | without words | silent silence unspoken unsaid wordless speechless say saying said tell quiet
+ki | ki | ki | KEE- | KEE- | close attention | attention attentive listen listening focus care careful here awake alert energy waking wait
+mushin | mushin | mushin | moo-SHIN- | moo-SHI-n | acting without thinking | flow automatic instinct playing sport running driving hands without thinking lost work practice
+phora | phora | phor | FOR-ah- | FOR- | carrying | carry carrying carried bring burden heavy bear bearing travel journey bring brings train station moving
+cede | cede | ced | SEE-deh- | SEE-d | stepping back | let letting go release surrender yield give up step allow accept accepting leave
+hypo | hypo | hyp | HY-poh- | HY-p | underneath | under underneath beneath below deep hidden background always
+kavod | kavod | kavod | ka-VOHD- | ka-VOH-d | weight, honour | weight heavy important serious respect dignity responsibility duty honour honor elder old
+arti | arti | arti | AR-tee- | AR-tee- | made to fit | fit fits fitting craft skill skilled made tool repair fix mend perfect click place

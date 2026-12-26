@@ -19,12 +19,17 @@ test("every word has a sentence and an address", () => {
 test("a described feeling finds its word", () => {
   const cases = read("feelings.json");
   const first = cases.filter(([q, want]) => want.includes(find(q)[0]?.entry.word)).length;
-  // 19 of 24 when this was written. Raise it when the search gets better.
-  assert.ok(first >= 19, `${first} of ${cases.length} came first`);
+  // 23 of 25 when this was written. Raise it when the search gets better.
+  assert.ok(first >= 23, `${first} of ${cases.length} came first`);
+});
+
+test("a phrase of little words is looked for whole", () => {
+  assert.deepEqual(find("I am because we are.").map((h) => h.entry.word), ["ubuntume"]);
+  assert.deepEqual(find("it is what it was"), []);
+  assert.deepEqual(find("we are"), []);
 });
 
 test("unrelated text finds nothing, and empty text is not a match", () => {
   assert.deepEqual(find("quarterly spreadsheet invoice"), []);
-  assert.deepEqual(find("I am because we are"), []);
   assert.deepEqual(find(""), []);
 });

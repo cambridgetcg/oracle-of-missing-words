@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  var STOP = new Set(("a about after again all also am an and any are as at be because been before being but by can could did do does done each even ever every feel feeling for from get gets had has have having he her hers him his how i if in into is it its just kind let like longer made make makes many may me might more most much must my no nor not of off on one only onto or other our out over own she should so some someone something still such than that the their them then there these they thing things this those though through to too under until up us very was we were what when where which while who whom whose why will with within without would you your").split(" "));
+  var STOP = new Set(("a about after again all also am an and any are as at be because been before being but by came can come comes coming could did do does done each even ever every feel feeling for from get gets had has have having he her hers him his how i if in into is it its just kind let like longer made make makes many may me might more most much must my no nor not of off on one only onto or other our out over own she should so some someone something still such than that the their them then there these they thing things this those though through to too under until up us very was we were what when where which while who whom whose why will with within without would yet you your").split(" "));
 
   function stem(w) {
     var s = w
@@ -35,7 +35,11 @@
       var asked = {};
       tokens(query).forEach(function (t) { asked[t.stem] = t.word; });
       var stems = Object.keys(asked);
-      if (!stems.length) return [];
+      if (!stems.length) { // only little words, as in "I am because we are": look for the phrase itself
+        var phrase = query.toLowerCase().trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+        return phrase.split(" ").length < 4 ? [] : docs.filter(function (d) { return d.entry.says.toLowerCase().indexOf(phrase) >= 0; })
+          .map(function (d) { return { entry: d.entry, score: 1, shared: [], asked: 0 }; }).slice(0, limit || 4);
+      }
       return docs.map(function (d) {
         var score = 0, shared = [];
         stems.forEach(function (s) {

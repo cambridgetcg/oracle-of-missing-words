@@ -50,6 +50,8 @@ def build(youspeak):
             "says": plain.get(s) or definition or gap,
             "more": " ".join(t for t in (definition, gap) if t),
         })
+        if entry.get("morphemes"):
+            words[-1]["of"] = entry["morphemes"]
         if not words[-1]["says"]:
             raise SystemExit(f"{entry['word']}: no definition anywhere")
     unknown = sorted(set(plain) - used)
