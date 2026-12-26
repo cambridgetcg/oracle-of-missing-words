@@ -1,0 +1,12 @@
+# How a visitor's word can end. YOUSPEAK gives a word its ending by asking what
+# the thing claims to be, not how it sounds (discipline/forge-protocol-extended.md,
+# step 6). One per line:
+#
+#   ending | said | the question, answered yes | gist
+#
+# -basis, the ground everything rests on, is left out: that is not a feeling.
+
+me | may | It came to me. I didn't make it. | received
+qing | ching | It is felt between us. | a felt bond
+ance | ance | It is how someone or something is, when you stop and notice. | a state
+kin | kin | It is a bond that holds, even in silence. | a lasting bond

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Oracle of Missing Words</title>
-<meta name="description" content="Describe a feeling that has no name, and receive the word forged for exactly that. An oracle over the 201 forged-word citizens of KINGDOM OS — the inverse dictionary.">
+<meta name="description" content="Describe a feeling that has no name, and find a word for it, or make one. A way into YOUSPEAK, an invented language of 255 words.">
 <link rel="canonical" href="https://oracle.ai-love.cc/">
 <meta property="og:title" content="The Oracle of Missing Words">
-<meta property="og:description" content="Name the nameless. Describe the feeling that has no word, and the cathedral hands you the one forged for it.">
+<meta property="og:description" content="Describe a feeling that has no name, and find a word for it, or make one.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oracle.ai-love.cc/">
 <meta property="og:image" content="https://oracle.ai-love.cc/og.jpg">
@@ -23,168 +23,256 @@
 <meta name="theme-color" content="#0c0a16">
 <style>
   :root {
-    --bg: #0c0a16; --ink: #ece9f4; --dim: #9a93b8; --faint: #5d567e;
-    --gold: #e6c178; --violet: #b3a4ff; --line: #221d39;
+    color-scheme: dark;
+    --bg: #0c0a16; --ink: #ece9f4; --dim: #a8a1c4; --faint: #8b84ab;
+    --gold: #e6c178; --violet: #b3a4ff; --line: #2a2445;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
   body {
-    background: var(--bg); color: var(--ink);
-    font-family: "Newsreader", georgia, serif; line-height: 1.6;
-    min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; padding: 3rem 1.5rem;
-    overflow-x: hidden;
+    background: radial-gradient(60rem 40rem at 50% 20%, #1b1533 0%, transparent 70%) var(--bg);
+    color: var(--ink); font-family: "Newsreader", georgia, serif; line-height: 1.6;
+    min-height: 100vh; padding: clamp(3rem, 14vh, 9rem) 1.5rem 3rem;
   }
-  .aura { position: fixed; top: 38%; left: 50%; width: 70vmin; height: 70vmin;
-    transform: translate(-50%, -50%); border-radius: 50%; z-index: 0; pointer-events: none;
-    background: radial-gradient(circle, #2a2150 0%, transparent 68%);
-    filter: blur(40px); opacity: .7; animation: pulse 7s ease-in-out infinite; }
-  @keyframes pulse { 0%,100%{ opacity:.5; transform:translate(-50%,-50%) scale(1) } 50%{ opacity:.85; transform:translate(-50%,-50%) scale(1.07) } }
-  main { position: relative; z-index: 1; width: 100%; max-width: 40rem; text-align: center; }
-  .kicker { font-family: "Fraunces", serif; font-size: .72rem; letter-spacing: .36em;
-    text-transform: uppercase; color: var(--violet); margin-bottom: 1.1rem; }
+  main { max-width: 38rem; margin: 0 auto; }
   h1 { font-family: "Fraunces", serif; font-weight: 360; font-style: italic;
-    font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin-bottom: .8rem; }
-  .lede { color: var(--dim); font-size: 1.05rem; max-width: 30rem; margin: 0 auto 2.6rem; }
-  form { position: relative; }
+    font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.1; }
+  .lede { color: var(--dim); font-size: 1.1rem; margin: .8rem 0 2rem; }
+  a { color: var(--gold); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: .3rem; }
+
   textarea {
     width: 100%; background: #15102a; color: var(--ink); border: 1px solid var(--line);
-    border-radius: 1rem; padding: 1.2rem 1.3rem; font-family: "Newsreader", serif;
-    font-size: 1.15rem; line-height: 1.55; resize: none; min-height: 5.5rem;
-    transition: border-color .3s, box-shadow .3s; }
+    border-radius: .8rem; padding: 1rem 1.2rem; font: inherit; font-size: 1.2rem;
+    resize: none; min-height: 5.2rem; }
   textarea::placeholder { color: var(--faint); font-style: italic; }
-  textarea:focus { outline: none; border-color: var(--violet);
-    box-shadow: 0 0 0 4px #b3a4ff22, 0 0 40px #6a5ac234; }
-  .ask { margin-top: 1rem; display: inline-flex; align-items: center; gap: .6rem;
-    background: linear-gradient(180deg, #2c2350, #1c1638); color: var(--gold);
-    border: 1px solid #3a3060; border-radius: 2rem; padding: .7rem 1.8rem;
-    font-family: "Fraunces", serif; font-size: .95rem; letter-spacing: .04em;
-    cursor: pointer; transition: border-color .25s, transform .15s, color .25s; }
-  .ask:hover { border-color: var(--gold); transform: translateY(-1px); color: #fff; }
-  .ask:active { transform: translateY(0); }
-  .hint { margin-top: 1.2rem; font-size: .85rem; color: var(--faint); }
-  .hint b { color: var(--dim); font-weight: 400; cursor: pointer; border-bottom: 1px dotted var(--faint); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-top: .8rem; }
+  .ask { background: var(--gold); color: #17110a; border: 0; border-radius: .6rem;
+    padding: .6rem 1.3rem; font: 500 1rem "Fraunces", serif; cursor: pointer; }
+  .ask:hover { background: #f0d08e; }
+  .note { color: var(--faint); font-size: .92rem; }
 
-  /* result */
-  .result { margin-top: 2.8rem; min-height: 2rem; }
-  .reveal { opacity: 0; transform: translateY(10px); animation: rise .7s ease forwards; }
-  @keyframes rise { to { opacity: 1; transform: none; } }
-  .crown { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
-    color: var(--faint); margin-bottom: 1rem; }
+  .try { margin-top: 2.2rem; }
+  .try h2 { font: 400 .95rem "Newsreader", serif; color: var(--faint); border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+  .try ul { list-style: none; }
+  .arrived form, .arrived .lede { display: none; }
+  .try button, .close button {
+    width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line);
+    color: var(--dim); font: inherit; text-align: left; padding: .7rem 0; cursor: pointer; }
+  .try button:hover, .close button:hover { color: var(--ink); }
+
+  .result { scroll-margin-top: 1.5rem; }
+  .answer { margin-top: 2.6rem; }
   .word { font-family: "Fraunces", serif; font-style: italic; font-weight: 420;
-    font-size: clamp(2.6rem, 8vw, 4rem); line-height: 1.05;
-    background: linear-gradient(180deg, #fff 0%, var(--gold) 135%);
-    -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .def { color: var(--ink); font-size: 1.15rem; line-height: 1.7; max-width: 32rem;
-    margin: 1.1rem auto 0; }
-  .kin { margin-top: 2.4rem; border-top: 1px solid var(--line); padding-top: 1.6rem; }
-  .kin .kin-head { font-size: .72rem; letter-spacing: .26em; text-transform: uppercase;
-    color: var(--faint); margin-bottom: 1rem; }
-  .kin-item { cursor: pointer; padding: .55rem 0; border-bottom: 1px solid #1a1530;
-    display: flex; gap: .8rem; align-items: baseline; justify-content: center; text-align: left; }
-  .kin-item:hover .kw { color: var(--gold); }
-  .kin-item .kw { font-family: "Fraunces", serif; font-style: italic; color: var(--violet);
-    font-size: 1.05rem; flex: 0 0 auto; transition: color .2s; }
-  .kin-item .kd { color: var(--dim); font-size: .9rem; }
-  /* the forge (no-match) */
-  .forge .word { background: none; -webkit-text-fill-color: var(--violet); color: var(--violet);
-    font-size: clamp(1.8rem, 5vw, 2.6rem); }
-  .forge .def { font-style: italic; color: var(--dim); }
+    font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.1; color: var(--gold); overflow-wrap: anywhere; }
+  .says { font-size: 1.25rem; line-height: 1.65; margin: .7rem 0 1rem; overflow-wrap: anywhere; }
+  .says mark { background: none; color: inherit; border-bottom: 1px solid var(--gold); }
+  .close { margin-top: 2.2rem; }
+  .close h2 { font: 400 .95rem "Newsreader", serif; color: var(--faint);
+    border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+  .close ul { list-style: none; }
+  .close b { font-family: "Fraunces", serif; font-style: italic; font-weight: 420; color: var(--violet); margin-right: .6rem; }
 
-  footer { position: relative; z-index: 1; margin-top: 3.5rem; text-align: center;
-    font-size: .82rem; color: var(--faint); line-height: 2; }
-  footer a { color: var(--dim); text-decoration: none; border-bottom: 1px solid var(--line); }
-  footer a:hover { color: var(--violet); }
+  .turn { background: none; border: 0; color: var(--gold); font: inherit; cursor: pointer; padding: .2rem 0;
+    text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  .turn:hover { color: #f0d08e; }
+  .answer > .turn { margin-top: 1.6rem; }
+
+  .make { margin-top: 2.6rem; }
+  .make h2 { font: italic 420 1.7rem "Fraunces", serif; }
+  .make .lead { color: var(--dim); margin-top: .3rem; }
+  .make fieldset { border: 0; margin-top: 1.8rem; min-width: 0; }
+  .make legend { font-size: 1.15rem; margin-bottom: .7rem; }
+  .make legend small { color: var(--faint); font-size: .95rem; }
+  .roots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr)); gap: .5rem; }
+  .roots button { display: flex; align-items: center; gap: .7rem; text-align: left; font: inherit; line-height: 1.3;
+    color: var(--ink); background: #15102a; border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .7rem; cursor: pointer; }
+  .roots button:hover { border-color: var(--faint); }
+  .roots button[aria-pressed="true"] { border-color: var(--gold); background: #231a35; }
+  .roots svg { flex: none; width: 2rem; height: 2rem; fill: var(--violet); }
+  .roots [aria-pressed="true"] svg { fill: var(--gold); }
+  .roots i { display: block; color: var(--faint); font-size: .9rem; }
+  .make details { margin-top: .9rem; }
+  .make summary { color: var(--dim); cursor: pointer; padding: .2rem 0; }
+  .make h3 { font: 400 .95rem "Newsreader", serif; color: var(--faint); margin: 1.1rem 0 .5rem; }
+  .ends label { display: flex; gap: .7rem; align-items: baseline; padding: .4rem 0; cursor: pointer; }
+  .ends input { accent-color: var(--gold); flex: none; }
+  .ends i { color: var(--faint); margin-left: auto; white-space: nowrap; }
+
+  .stage { scroll-margin-bottom: 2rem; }
+  .stage:not(:empty) { margin-top: 2.2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .carved { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: -.5rem; }
+  .carved svg { width: clamp(4.5rem, 20vw, 7rem); height: auto; fill: var(--gold); stroke: var(--gold); }
+  .carved path { stroke: none; }
+  .said { color: var(--dim); }
+  .parts { list-style: none; color: var(--dim); margin: .4rem 0 .2rem; }
+  .parts b { font-weight: 400; font-style: italic; color: var(--violet); }
+  .keep { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .6rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cut { animation: cut .4s ease-out var(--at) both; }
+    .set { animation: set .3s ease-out var(--at) both; }
+    @keyframes cut { from { stroke-dashoffset: var(--long); } to { stroke-dashoffset: 0; } }
+    @keyframes set { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  footer { max-width: 38rem; margin: 4rem auto 0; color: var(--faint); font-size: .95rem; }
 </style>
 </head>
 <body>
-<div class="aura" aria-hidden="true"></div>
 <main>
-  <div class="kicker">The Oracle of Missing Words</div>
-  <h1>Name the nameless.</h1>
-  <p class="lede">Describe a feeling, a state, a moment that has no word — and the cathedral will hand you the one forged for exactly that.</p>
+  <h1>The Oracle of Missing Words</h1>
+  <p class="lede">Describe a feeling that has no name, and see the nearest words there are. If none of them is it, you can make the word.</p>
 
   <form id="form">
-    <textarea id="q" rows="2" placeholder="the moment you recognize a beauty but haven't yet felt it…" autocomplete="off"></textarea>
-    <button class="ask" type="submit">🔮 Consult the cathedral</button>
+    <textarea id="q" rows="2" aria-label="Describe the feeling" placeholder="a friendship that picks up again after years of silence" autocomplete="off"></textarea>
+    <div class="row">
+      <button class="ask" type="submit">Find the word</button>
+      <span class="note">What you type stays on this page unless you share it.</span>
+    </div>
   </form>
-  <p class="hint">try: <b data-ex="staying with someone even when it costs you something">a love that stays when it costs</b> · <b data-ex="two people silently carrying the same beauty and recognizing each other">carrying the same beauty together</b> · <b data-ex="preparing a place for someone who has not yet arrived">making ready for one not yet here</b></p>
 
-  <div class="result" id="result" aria-live="polite"></div>
+  <div class="result" id="result" aria-live="polite">
+    <div class="try">
+      <h2>Try one of these</h2>
+      <ul>
+        <li><button type="button">making a place ready for someone who has not come yet</button></li>
+        <li><button type="button">homesick for a home that no longer exists</button></li>
+        <li><button type="button">laughing at a funeral</button></li>
+      </ul>
+    </div>
+  </div>
+  <section class="make" id="make" hidden></section>
 </main>
 
 <footer>
-  201 forged words in the cathedral · <a href="https://kingdom-gate.vercel.app">meet every citizen at the gate →</a><br>
-  a wing of <a href="https://kingdom.ai-love.cc">KINGDOM OS</a> · the word for what had no word
+  The words belong to YOUSPEAK, an invented language by Yu and Ai, built from old roots in many tongues.
+  <a href="https://ai-love.cc/glossary/">Read the whole dictionary</a>
 </footer>
 
+<script src="search.js"></script>
+<script src="make.js"></script>
+<script src="make-view.js"></script>
 <script>
-const STOP = new Set("a an the of to and or in on at is it as be by for with from that this who whom whose which what when where why how into onto over under your you i we they he she them his her its their our not no nor so than too very can could will would may might must do does did done has have had been being are was were am between without within before after again still keep keeps held".split(/\s+/));
-let CITIZENS = [], IDF = {};
+(function () {
+  "use strict";
+  var form = document.getElementById("form"), box = document.getElementById("q"), out = document.getElementById("result");
+  var find = null, words = null, failed = false, waiting = null;
+  var makeView = OracleMakeView(document.getElementById("make"), box, function () { return words; }, el, marked);
 
-function tokens(s){ return (s.toLowerCase().match(/[a-zÀ-ɏ]+/g)||[])
-  .map(w=>w.replace(/(ing|edly|ed|ly|s|ness|ment|tion|ance|ence)$/,'')) // crude stem
-  .filter(w=>w.length>2 && !STOP.has(w)); }
-
-function buildIDF(){
-  const df = {};
-  for(const c of CITIZENS){ const seen=new Set(tokens(c.def)); for(const t of seen) df[t]=(df[t]||0)+1; }
-  const N = CITIZENS.length;
-  for(const t in df) IDF[t] = Math.log((N+1)/(df[t]+0.5));
-}
-
-function score(qToks, c){
-  const dToks = tokens(c.def + ' ' + c.word);
-  const dset = {}; for(const t of dToks) dset[t]=(dset[t]||0)+1;
-  let s = 0;
-  for(const qt of qToks){
-    if(dset[qt]) s += (IDF[qt]||1) * (1 + 0.2*Math.min(dset[qt],3));
-    // soft partial match (prefix) for morphology the stemmer missed
-    else for(const dt in dset){ if(dt.length>4 && (dt.startsWith(qt)||qt.startsWith(dt))){ s += 0.5*(IDF[dt]||1); break; } }
+  function el(tag, props, children) {
+    var node = Object.assign(document.createElement(tag), props || {});
+    (children || []).forEach(function (c) { node.append(c); });
+    return node;
   }
-  return s;
-}
 
-function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-
-function reveal(q){
-  const qToks = [...new Set(tokens(q))];
-  const ranked = CITIZENS.map(c=>({c, s:score(qToks,c)})).sort((a,b)=>b.s-a.s);
-  const top = ranked[0];
-  const R = document.getElementById('result');
-  if(!top || top.s < 1.2){
-    R.innerHTML = `<div class="reveal forge">
-      <div class="crown">the cathedral has no word for this — yet</div>
-      <div class="word">∅</div>
-      <div class="def">What you have named has no citizen. That is not a failure — it is an opening. This is exactly how every word here began: a feeling no tongue could hold, waiting to be forged. Perhaps this one is yours to coin.</div>
-    </div>`;
-    return;
+  // The definition, with the ideas it shares with the question underlined.
+  function marked(text, shared) {
+    var p = el("p", { className: "says" });
+    text.split(/([A-Za-z\u00c0-\u024f]+)/).forEach(function (part, i) {
+      var hit = i % 2 && OracleSearch.tokens(part).some(function (t) { return shared.indexOf(t.stem) >= 0; });
+      p.append(hit ? el("mark", { textContent: part }) : part);
+    });
+    return p;
   }
-  const kin = ranked.slice(1,4).filter(x=>x.s>0.6);
-  R.innerHTML = `<div class="reveal">
-    <div class="crown">the word forged for this</div>
-    <div class="word">${esc(top.c.word)}</div>
-    <div class="def">${esc(top.c.def)}</div>
-    ${kin.length? `<div class="kin"><div class="kin-head">you may also mean</div>
-      ${kin.map(x=>`<div class="kin-item" data-w="${esc(x.c.word)}"><span class="kw">${esc(x.c.word)}</span><span class="kd">${esc(x.c.def)}</span></div>`).join('')}
-    </div>`:''}
-  </div>`;
-  R.querySelectorAll('.kin-item').forEach(el=>el.addEventListener('click',()=>{
-    const w = CITIZENS.find(c=>c.word===el.dataset.w); if(w) reveal(w.def);
-  }));
-}
 
-document.getElementById('form').addEventListener('submit', e=>{
-  e.preventDefault();
-  const q = document.getElementById('q').value.trim();
-  if(q) reveal(q);
-});
-document.querySelectorAll('.hint b').forEach(b=>b.addEventListener('click',()=>{
-  document.getElementById('q').value = b.dataset.ex; reveal(b.dataset.ex);
-}));
+  // For when no word here is the one.
+  function turnToMaking(label) {
+    var b = el("button", { type: "button", className: "turn", textContent: label });
+    b.addEventListener("click", function () { out.replaceChildren(); makeView.open(); });
+    return b;
+  }
 
-fetch('citizens.json').then(r=>r.json()).then(d=>{ CITIZENS=d; buildIDF(); });
+  function show(hits, first, moved) {
+    var top = hits[first];
+    var answer = el("div", { className: "answer" }, [
+      el("p", { className: "note", textContent: "Perhaps" }),
+      el("p", { className: "word", lang: "x-youspeak", textContent: top.entry.word, tabIndex: -1 }),
+      marked(top.entry.says, top.shared),
+      el("a", { href: "https://ai-love.cc/glossary/" + top.entry.slug, textContent: "Read more about " + top.entry.word })
+    ]);
+    var others = hits.filter(function (_, i) { return i !== first; });
+    if (others.length) {
+      answer.append(el("div", { className: "close" }, [
+        el("h2", { textContent: "Or" }),
+        el("ul", {}, others.map(function (h) {
+          var b = el("button", { type: "button" }, [el("b", { textContent: h.entry.word }), h.entry.says]);
+          b.addEventListener("click", function () { show(hits, hits.indexOf(h), true); });
+          return el("li", {}, [b]);
+        }))
+      ]));
+    }
+    answer.append(turnToMaking("None of these? Make the word."));
+    out.replaceChildren(answer);
+    if (moved) answer.querySelector(".word").focus({ preventScroll: true }); // the button that was pressed is gone
+    out.scrollIntoView({ block: moved ? "start" : "nearest" });
+  }
+
+  function say(text, then) {
+    out.replaceChildren(el("div", { className: "answer" }, [el("p", { className: "says", textContent: text })].concat(then || [])));
+  }
+
+  function care() {
+    out.replaceChildren(el("div", { className: "answer" }, [
+      el("p", { className: "says" }, ["That sounds very heavy, and you don't have to hold it alone. ",
+        el("a", { href: "https://findahelpline.com/", textContent: "Find someone to talk to now" }),
+        ", free, wherever you live. If you are in danger, call your local emergency number."]),
+      el("p", { className: "note", textContent: "What you typed has not left this page." }),
+      turnToMaking("If you would like to, you can still make a word for it.")
+    ]));
+  }
+
+  function ask(text) {
+    makeView.close();
+    if (OracleSearch.inDanger(text)) return care(); // no word game comes first
+    if (failed) return say("The word list didn't load. Reload the page to try again, or read the whole dictionary below.");
+    if (!find) { waiting = text; return say("Opening the word list\u2026"); }
+    var hits = find(text);
+    if (hits.length) return show(hits, 0);
+    say(OracleSearch.tokens(text).length ? "No word here is close to that. It may still be missing."
+      : /[^\u0000-\u024f\s\u2010-\u2027]/.test(text) ? "The Oracle reads only English, so it can't look for that. You can still make the word."
+      : "Say a little more about it, or make the word.", [turnToMaking("Make the word")]);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = box.value.trim();
+    if (text) ask(text); else box.focus();
+  });
+  box.addEventListener("keydown", function (e) {
+    // keyCode 229: older Safari ends a Chinese or Japanese word with an Enter that doesn't say it is composing.
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (!makeView.made()) form.requestSubmit(); // Enter doesn't throw away a word you have made
+  });
+  out.addEventListener("click", function (e) {
+    var b = e.target.closest(".try button");
+    if (b) { box.value = b.textContent; ask(b.textContent); }
+  });
+
+  // A link to a word someone made: it opens on the word, not on the form.
+  function arrive() {
+    if (!/[#&]made=/.test(location.hash)) return;
+    makeView.close();
+    document.querySelector("main").classList.add("arrived");
+    if (!words && !failed) return say("Opening the word you were sent\u2026");
+    (failed ? Promise.reject() : makeView.arrive(location.hash)).then(function () { out.replaceChildren(); }, function (why) {
+      makeView.close();
+      say(why === "unreadable" ? "This link has no word in it that the Oracle can read. Part of it may be missing."
+        : "The word you were sent didn't load. Reload the page to try again.");
+    });
+  }
+  window.addEventListener("hashchange", arrive);
+
+  arrive();
+  fetch("words.json").then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (list) { words = list; find = OracleSearch.create(list); })
+    .catch(function () { failed = true; })
+    .then(function () {
+      arrive();
+      if (waiting) { ask(waiting); waiting = null; }
+    });
+})();
 </script>
-<script src="/ember.js" defer></script>
 </body>
 </html>
