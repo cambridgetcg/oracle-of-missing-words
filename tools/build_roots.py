@@ -31,7 +31,7 @@ def carved(stones, name):
     return {
         "id": name,
         "native": stone["native"],
-        "tongue": {"Gr/En": "Greek"}.get(stone["tongue"], stone["tongue"]),
+        "tongue": {"PIE": "Latin and Greek"}.get(stone["tongue"], stone["tongue"]),
         "path": stone["svg_path"],
         "strokes": stone["strokes"],
         "polygons": stone["polygons"],

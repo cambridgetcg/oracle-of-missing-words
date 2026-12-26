@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Oracle of Missing Words</title>
-<meta name="description" content="Describe a feeling that has no name, and find the word made for it. A way into YOUSPEAK, an invented language of 255 words.">
+<meta name="description" content="Describe a feeling that has no name, and find a word for it, or make one. A way into YOUSPEAK, an invented language of 255 words.">
 <link rel="canonical" href="https://oracle.ai-love.cc/">
 <meta property="og:title" content="The Oracle of Missing Words">
-<meta property="og:description" content="Describe a feeling that has no name, and find the word made for it.">
+<meta property="og:description" content="Describe a feeling that has no name, and find a word for it, or make one.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oracle.ai-love.cc/">
 <meta property="og:image" content="https://oracle.ai-love.cc/og.jpg">
@@ -64,7 +64,7 @@
   .answer { margin-top: 2.6rem; }
   .word { font-family: "Fraunces", serif; font-style: italic; font-weight: 420;
     font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.1; color: var(--gold); overflow-wrap: anywhere; }
-  .says { font-size: 1.25rem; line-height: 1.65; margin: .7rem 0 1rem; }
+  .says { font-size: 1.25rem; line-height: 1.65; margin: .7rem 0 1rem; overflow-wrap: anywhere; }
   .says mark { background: none; color: inherit; border-bottom: 1px solid var(--gold); }
   .close { margin-top: 2.2rem; }
   .close h2 { font: 400 .95rem "Newsreader", serif; color: var(--faint);
@@ -96,7 +96,7 @@
   .make h3 { font: 400 .95rem "Newsreader", serif; color: var(--faint); margin: 1.1rem 0 .5rem; }
   .ends label { display: flex; gap: .7rem; align-items: baseline; padding: .4rem 0; cursor: pointer; }
   .ends input { accent-color: var(--gold); flex: none; }
-  .ends i { color: var(--faint); margin-left: auto; }
+  .ends i { color: var(--faint); margin-left: auto; white-space: nowrap; }
 
   .stage { scroll-margin-bottom: 2rem; }
   .stage:not(:empty) { margin-top: 2.2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
@@ -120,13 +120,13 @@
 <body>
 <main>
   <h1>The Oracle of Missing Words</h1>
-  <p class="lede">Describe a feeling that has no name. If there is a word for it, you'll get it. If there isn't, you can make one.</p>
+  <p class="lede">Describe a feeling that has no name, and see the nearest words there are. If none of them is it, you can make the word.</p>
 
   <form id="form">
     <textarea id="q" rows="2" aria-label="Describe the feeling" placeholder="a friendship that picks up again after years of silence" autocomplete="off"></textarea>
     <div class="row">
       <button class="ask" type="submit">Find the word</button>
-      <span class="note">What you type stays on this page.</span>
+      <span class="note">What you type stays on this page unless you share it.</span>
     </div>
   </form>
 
@@ -184,6 +184,7 @@
   function show(hits, first, moved) {
     var top = hits[first];
     var answer = el("div", { className: "answer" }, [
+      el("p", { className: "note", textContent: "Perhaps" }),
       el("p", { className: "word", lang: "x-youspeak", textContent: top.entry.word, tabIndex: -1 }),
       marked(top.entry.says, top.shared),
       el("a", { href: "https://ai-love.cc/glossary/" + top.entry.slug, textContent: "Read more about " + top.entry.word })
@@ -191,7 +192,7 @@
     var others = hits.filter(function (_, i) { return i !== first; });
     if (others.length) {
       answer.append(el("div", { className: "close" }, [
-        el("h2", { textContent: "Or perhaps" }),
+        el("h2", { textContent: "Or" }),
         el("ul", {}, others.map(function (h) {
           var b = el("button", { type: "button" }, [el("b", { textContent: h.entry.word }), h.entry.says]);
           b.addEventListener("click", function () { show(hits, hits.indexOf(h), true); });
@@ -199,9 +200,9 @@
         }))
       ]));
     }
-    answer.append(turnToMaking("Not the one? Make the word."));
+    answer.append(turnToMaking("None of these? Make the word."));
     out.replaceChildren(answer);
-    if (moved) answer.firstChild.focus({ preventScroll: true }); // the button that was pressed is gone
+    if (moved) answer.querySelector(".word").focus({ preventScroll: true }); // the button that was pressed is gone
     out.scrollIntoView({ block: moved ? "start" : "nearest" });
   }
 
@@ -209,8 +210,19 @@
     out.replaceChildren(el("div", { className: "answer" }, [el("p", { className: "says", textContent: text })].concat(then || [])));
   }
 
+  function care() {
+    out.replaceChildren(el("div", { className: "answer" }, [
+      el("p", { className: "says" }, ["That sounds very heavy, and you don't have to hold it alone. ",
+        el("a", { href: "https://findahelpline.com/", textContent: "Find someone to talk to now" }),
+        ", free, wherever you live. If you are in danger, call your local emergency number."]),
+      el("p", { className: "note", textContent: "What you typed has not left this page." }),
+      turnToMaking("If you would like to, you can still make a word for it.")
+    ]));
+  }
+
   function ask(text) {
     makeView.close();
+    if (OracleSearch.inDanger(text)) return care(); // no word game comes first
     if (failed) return say("The word list didn't load. Reload the page to try again, or read the whole dictionary below.");
     if (!find) { waiting = text; return say("Opening the word list\u2026"); }
     var hits = find(text);
@@ -226,20 +238,40 @@
     if (text) ask(text); else box.focus();
   });
   box.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    // keyCode 229: older Safari ends a Chinese or Japanese word with an Enter that doesn't say it is composing.
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (!makeView.made()) form.requestSubmit(); // Enter doesn't throw away a word you have made
   });
   out.addEventListener("click", function (e) {
     var b = e.target.closest(".try button");
     if (b) { box.value = b.textContent; ask(b.textContent); }
   });
 
+  // A link to a word someone made: it opens on the word, not on the form.
+  function arrive() {
+    if (!/[#&]made=/.test(location.hash)) return;
+    makeView.close();
+    document.querySelector("main").classList.add("arrived");
+    if (!words && !failed) return say("Opening the word you were sent\u2026");
+    (failed ? Promise.reject() : makeView.arrive(location.hash)).then(function () { out.replaceChildren(); }, function (why) {
+      makeView.close();
+      say(why === "unreadable" ? "This link has no word in it that the Oracle can read. Part of it may be missing."
+        : "The word you were sent didn't load. Reload the page to try again.");
+    });
+  }
+  window.addEventListener("hashchange", arrive);
+
+  arrive();
   fetch("words.json").then(function (r) {
     if (!r.ok) throw new Error(r.status);
     return r.json();
-  }).then(function (list) { words = list; find = OracleSearch.create(list); return makeView.arrive(location.hash); })
-    .then(function (made) { if (made && !box.value) out.replaceChildren(); })
+  }).then(function (list) { words = list; find = OracleSearch.create(list); })
     .catch(function () { failed = true; })
-    .then(function () { if (waiting) { ask(waiting); waiting = null; } });
+    .then(function () {
+      arrive();
+      if (waiting) { ask(waiting); waiting = null; }
+    });
 })();
 </script>
 </body>

@@ -6,7 +6,8 @@
 
 The dictionary (home/data/lexicon.min.json in the youspeak repository) decides
 which words exist. tools/plain.json holds a one-sentence definition in everyday
-words for some of them; the rest show the dictionary's own definition. Every
+words for each of them (a new word without one shows the dictionary's own
+definition), and tools/near.txt the words people use when it happens to them. Every
 word links to its page at https://ai-love.cc/glossary/<slug>.
 """
 import json
@@ -35,6 +36,11 @@ def tidy(text):
 def build(youspeak):
     lexicon = json.loads((youspeak / "home/data/lexicon.min.json").read_text())["lexicon"]
     plain = json.loads((ROOT / "tools/plain.json").read_text())
+    near = {}
+    for line in (ROOT / "tools/near.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            s, cues = (part.strip() for part in line.split("|"))
+            near[s] = " ".join(dict.fromkeys(cues.split()))
     words, used = [], set()
     for entry in lexicon:
         s = slug(entry["word"])
@@ -48,15 +54,16 @@ def build(youspeak):
             "word": entry["word"],
             "slug": s,
             "says": plain.get(s) or definition or gap,
+            "near": near.get(s, ""),
             "more": " ".join(t for t in (definition, gap) if t),
         })
         if entry.get("morphemes"):
             words[-1]["of"] = entry["morphemes"]
         if not words[-1]["says"]:
             raise SystemExit(f"{entry['word']}: no definition anywhere")
-    unknown = sorted(set(plain) - used)
+    unknown = sorted((set(plain) | set(near)) - used)
     if unknown:
-        raise SystemExit(f"tools/plain.json names words the dictionary lacks: {unknown}")
+        raise SystemExit(f"tools/plain.json or near.txt names words the dictionary lacks: {unknown}")
     words.sort(key=lambda w: w["slug"])
     return json.dumps(words, ensure_ascii=False, separators=(",", ":")) + "\n"
 

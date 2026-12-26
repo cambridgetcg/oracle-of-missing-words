@@ -12,6 +12,30 @@ const make = globalThis.OracleMake.create(data, words);
 const roots = data.shelves.flatMap((s) => s.roots);
 const spelled = (...ids) => make.compose(ids.slice(0, -1), ids.at(-1))?.word;
 
+function* everyWord() {
+  for (const e of data.endings) for (const a of roots) for (const b of [null, ...roots]) {
+    if (b && (b.first || a.first === undefined && b.id === a.id)) continue;
+    const made = make.compose(b ? [a.id, b.id] : [a.id], e.id);
+    if (made) yield made;
+  }
+}
+
+test("no two choices of parts make the same word, and none sound the same", () => {
+  const spelled = new Map(), heard = new Map();
+  for (const made of everyWord()) {
+    const parts = made.parts.map((p) => p.id).join("+"), sound = made.say.toLowerCase().replace(/-/g, "");
+    assert.equal(spelled.get(made.word) ?? parts, parts, made.word);
+    assert.equal(heard.get(sound) ?? parts, parts, made.say);
+    spelled.set(made.word, parts);
+    heard.set(sound, parts);
+  }
+  assert.ok(spelled.size > 9000);
+});
+
+test("spellings that read as something else are not offered", () => {
+  for (const made of everyWord()) assert.doesNotMatch(made.word, /sukhme|stasi(?!s)|phall|^anall|kinki|condom/, made.word);
+});
+
 test("roots join the way the dictionary joins them", () => {
   assert.equal(spelled("panim", "qing"), "panimqing");
   assert.equal(spelled("doxa", "algia", "me"), "doxalgiame");
@@ -24,7 +48,8 @@ test("roots join the way the dictionary joins them", () => {
 
 test("a word the dictionary already has is recognised, however it is spelled there", () => {
   for (const [ids, end, want] of [[["ki"], "me", "kimme"], [["ki"], "ance", "kimance"], [["doxa"], "me", "doxomme"],
-    [["cand"], "ance", "candence"], [["kin"], "qing", "kinqing"], [["bhakti"], "me", "bhaktime"]]) {
+    [["cand"], "ance", "candence"], [["kin"], "qing", "kinqing"], [["bhakti"], "me", "bhaktime"],
+    [["chul"], "me", "ch'ulme"], [["panim"], "ance", "panimaance"], [["allos", "stasis"], "qing", "allostasisqing"]]) {
     assert.equal(make.compose(ids, end).known?.word, want);
   }
   assert.equal(make.compose(["tacit", "algia"], "me").known, null);
@@ -33,10 +58,7 @@ test("a word the dictionary already has is recognised, however it is spelled the
 test("the stress stays on the last root", () => {
   assert.equal(make.compose(["panim"], "qing").say, "pa-NEEM-ching");
   assert.equal(make.compose(["tacit", "algia"], "me").say, "tas-i-TAL-jee-ah-may");
-  for (const r of roots) for (const e of data.endings) {
-    const made = make.compose([r.id], e.id);
-    if (made) assert.match(made.say, /^[a-z-]*[A-Z]+[a-z-]*$/, `${made.word}: ${made.say}`);
-  }
+  for (const made of everyWord()) assert.match(made.say, /^[a-z-]*[A-Z]+[a-z-]*$/, `${made.word}: ${made.say}`);
 });
 
 test("parts that make no word are refused", () => {

@@ -41,6 +41,20 @@
     return row;
   }
 
+  // Lines that fit, broken at a space where there is one and anywhere where there isn't (Chinese, Thai, an address).
+  function wrap(g, text, room) {
+    var lines = [], line = "";
+    Array.from(text).forEach(function (c) {
+      line += c;
+      if (g.measureText(line).width <= room || /[\u3001\u3002\uff01\uff0c\uff1a\uff1b\uff1f\u300d\uff09]/.test(c)) return;
+      var at = line.search(/\s\S*$/);
+      if (at < 1) at = line.length - c.length;
+      lines.push(line.slice(0, at));
+      line = line.slice(at).trim();
+    });
+    return line ? lines.concat(line) : lines;
+  }
+
   // A square picture of the word, to keep.
   function picture(made, sentence) {
     var size = 1200, edge = 110, c = document.createElement("canvas"), g = c.getContext("2d");
@@ -56,12 +70,10 @@
     do { g.font = "italic 420 " + px + "px Fraunces, serif"; px -= 6; } while (g.measureText(made.word).width > size - 2 * edge && px > 30);
     g.fillText(made.word, edge, 640);
     g.fillStyle = "#ece9f4"; g.font = "46px Newsreader, serif";
-    var line = "", y = 740;
-    (sentence || made.parts.map(function (p) { return p.gist; }).join(" \u00b7 ")).split(/\s+/).forEach(function (w) {
-      if (line && g.measureText(line + " " + w).width > size - 2 * edge) { g.fillText(line, edge, y); y += 62; line = w; }
-      else line = line ? line + " " + w : w;
-    });
-    g.fillText(line, edge, y);
+    var lines = wrap(g, sentence || made.parts.map(function (p) { return p.gist; }).join(" \u00b7 "), size - 2 * edge);
+    if (lines.length > 5) { g.font = "36px Newsreader, serif"; lines = wrap(g, sentence, size - 2 * edge); }
+    var step = lines.length > 5 ? 48 : 62;
+    lines.slice(0, 7).forEach(function (line, i) { g.fillText(line, edge, 740 + i * step); });
     g.fillStyle = "#8b84ab"; g.font = "34px Newsreader, serif";
     g.fillText("a word made at oracle.ai-love.cc", edge, size - 90);
     return new Promise(function (done) { c.toBlob(done, "image/png"); });
@@ -78,7 +90,11 @@
       }).then(function (data) { return (maker = OracleMake.create(data, getWords())); });
     }
 
-    function sentence() { return box.value.trim().replace(/\s+/g, " ").slice(0, 200); }
+    function sentence() {
+      var all = box.value.trim().replace(/\s+/g, " ");
+      if (all.length <= 200) return all;
+      return Array.from(all.slice(0, 199)).slice(0, -1).join("").replace(/\s\S{0,20}$/, "") + "\u2026";
+    }
 
     function rootButton(root) {
       var b = el("button", { type: "button" }, [glyph(root), el("span", {}, [root.gist, el("i", { lang: "x-youspeak", textContent: root.id })])]);
@@ -107,7 +123,7 @@
       var link = el("button", { type: "button", className: "turn", textContent: "Copy a link to it" });
       link.addEventListener("click", function () {
         var url = location.origin + location.pathname + maker.toHash(made, said());
-        navigator.clipboard.writeText(url).then(function () { link.textContent = "Copied"; }, function () { window.prompt("Copy this link:", url); });
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { link.textContent = "Copied"; }, function () { window.prompt("Copy this link:", url); });
       });
       var save = el("button", { type: "button", className: "turn", textContent: "Save it as a picture" });
       save.addEventListener("click", function () {
@@ -124,29 +140,33 @@
       return el("a", { href: "https://ai-love.cc/glossary/" + known.slug, textContent: "Read more about " + known.word });
     }
 
+    // A dictionary word keeps the dictionary's spelling, and its page says how to say it.
     function wordBlock(made) {
-      return [carve(made.parts), el("p", { className: "word", lang: "x-youspeak", textContent: made.word }), el("p", { className: "said", textContent: made.say })];
+      return [carve(made.parts), el("p", { className: "word", lang: "x-youspeak", textContent: made.known ? made.known.word : made.word })]
+        .concat(made.known ? [] : el("p", { className: "said", textContent: made.say }));
     }
 
     function update() {
       var made = maker.compose(picked, ending);
       if (!made) {
         return stage.replaceChildren.apply(stage, picked.length && ending
-          ? [el("p", { className: "said", textContent: "Those parts don't make a word together. Try another root." })] : []);
+          ? [el("p", { className: "said", textContent: picked.length === 1 && picked[0] !== ending
+            ? "That root needs another one after it." : "Those parts don't make a word together. Try another root." })] : []);
       }
-      var rows = wordBlock(made.known ? Object.assign({}, made, { word: made.known.word }) : made);
+      var rows = wordBlock(made), firstSight = !stage.querySelector(".word");
       if (made.known) {
         rows.push(el("p", { textContent: "This word already exists. You came to it by the same road." }), marked(made.known.says, []),
           pageLink(made.known));
       } else {
         rows.push(partsList(made));
         if (sentence()) rows.push(el("p", { className: "says", textContent: "\u201c" + sentence() + "\u201d" }));
-        rows.push(el("p", { textContent: "You made this word just now. It isn't in the dictionary." }));
+        rows.push(el("p", { textContent: "You put this word together just now. It isn't in the dictionary." }));
         if (made.syllables > 5) rows.push(el("p", { className: "note", textContent: "It has " + made.syllables + " syllables. YOUSPEAK likes two to four." }));
         rows.push(keep(made, sentence));
+        if (sentence()) rows.push(el("p", { className: "note", textContent: "Your sentence goes with the link and is on the picture." }));
       }
       stage.replaceChildren.apply(stage, rows);
-      stage.scrollIntoView({ block: "nearest" });
+      if (firstSight) stage.scrollIntoView({ block: "nearest" });
     }
 
     function render() {
@@ -177,36 +197,44 @@
     var view = {
       open: function () {
         section.hidden = false;
+        section.replaceChildren(el("p", { className: "lead", textContent: "Opening the roots\u2026" }));
         return load().then(function () {
           render();
           section.scrollIntoView({ block: "start" });
           section.querySelector("h2").focus({ preventScroll: true });
-        }, function () { section.replaceChildren(el("p", { textContent: "The roots didn't load. Reload the page to try again." })); });
+        }, function () {
+          var again = el("button", { type: "button", className: "turn", textContent: "Try again" });
+          again.addEventListener("click", view.open);
+          section.replaceChildren(el("p", { textContent: "The roots didn't load." }), again);
+          again.focus();
+        });
       },
-      close: function () { section.hidden = true; section.replaceChildren(); stage = null; },
-      // Someone opened a link to a word another person made.
+      made: function () { return !!(stage && stage.querySelector(".word")); },
+      close: function () {
+        document.querySelector("main").classList.remove("arrived");
+        section.hidden = true;
+        section.replaceChildren();
+        stage = null;
+      },
+      // Someone opened a link to a word another person made. Rejects with "unreadable" when the link holds none.
       arrive: function (hash) {
-        if (!/[#&]made=/.test(hash)) return false;
         return load().then(function () {
           var found = maker.fromHash(hash);
-          if (!found) return false;
+          if (!found) throw "unreadable";
           var made = found.made;
-          var page = document.querySelector("main");
           var own = el("button", { type: "button", className: "ask", textContent: "Describe a feeling of your own" });
           own.addEventListener("click", function () {
             history.replaceState(null, "", location.pathname);
-            page.classList.remove("arrived");
             view.close();
             box.focus();
           });
-          page.classList.add("arrived");
           section.hidden = false;
           section.replaceChildren.apply(section, [el("p", { className: "lead", textContent: made.known ? "Someone sent you this word. It is in the dictionary." : "Someone made this word. It isn't in the dictionary." })]
-            .concat(wordBlock(made.known ? Object.assign({}, made, { word: made.known.word }) : made), partsList(made),
-              found.sentence ? el("p", { className: "says", textContent: "\u201c" + found.sentence + "\u201d" }) : [],
-              made.known ? el("p", { className: "says" }, [pageLink(made.known)]) : [], own));
-          return true;
-        }).catch(function () { return false; });
+            .concat(wordBlock(made), made.known
+              // For a dictionary word, its own meaning and not whatever the link says.
+              ? [marked(made.known.says, []), el("p", { className: "says" }, [pageLink(made.known)])]
+              : [partsList(made)].concat(found.sentence ? el("p", { className: "says", textContent: "\u201c" + found.sentence + "\u201d" }) : []), own));
+        });
       }
     };
     return view;

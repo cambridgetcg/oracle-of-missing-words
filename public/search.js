@@ -16,18 +16,27 @@
   }
 
   function tokens(text) {
-    return (text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || [])
+    return (text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/n?['\u2019]t\b/g, "") // "don't" is "do", not a word "don"
+      .match(/[a-z]+/g) || [])
       .filter(function (w) { return w.length > 2 && !STOP.has(w); })
       .map(function (w) { return { word: w, stem: stem(w) }; });
   }
+
+  // How much a shared word counts, by where it is found: the meaning shown, the
+  // everyday words kept beside it, the dictionary's own long entry. The best of the
+  // three decides, because words that meet in one place say more than words
+  // scattered over all of them.
+  var SAYS = 1, NEAR = 0.9, MORE = 0.3, NAME = 3;
 
   function createSearch(words) {
     var df = {};
     var docs = words.map(function (w) {
       var says = new Set(tokens(w.says).map(function (t) { return t.stem; }));
+      var near = new Set(tokens(w.near || "").map(function (t) { return t.stem; }));
       var more = new Set(tokens(w.more).map(function (t) { return t.stem; }));
-      new Set([...says, ...more]).forEach(function (s) { df[s] = (df[s] || 0) + 1; });
-      return { entry: w, says: says, more: more, name: tokens(w.word + " " + w.slug).map(function (t) { return t.word; }) };
+      new Set([...says, ...near, ...more]).forEach(function (s) { df[s] = (df[s] || 0) + 1; });
+      return { entry: w, says: says, near: near, more: more, name: tokens(w.word + " " + w.slug).map(function (t) { return t.word; }) };
     });
     function weight(s) { return Math.log((docs.length + 1) / ((df[s] || 0) + 0.5)); }
 
@@ -41,11 +50,16 @@
           .map(function (d) { return { entry: d.entry, score: 1, shared: [], asked: 0 }; }).slice(0, limit || 4);
       }
       return docs.map(function (d) {
-        var score = 0, shared = [];
+        var says = 0, near = 0, more = 0, name = 0, shared = [];
         stems.forEach(function (s) {
-          var hit = d.name.indexOf(asked[s]) >= 0 ? 3 : d.says.has(s) ? 1 : d.more.has(s) ? 0.55 : 0;
-          if (hit) { score += hit * weight(s); shared.push(s); }
+          var w = weight(s), named = d.name.indexOf(asked[s]) >= 0;
+          if (named) name += w;
+          if (d.says.has(s)) says += w;
+          if (d.near.has(s)) near += w;
+          if (d.more.has(s)) more += w;
+          if (named || d.says.has(s) || d.near.has(s) || d.more.has(s)) shared.push(s);
         });
+        var score = NAME * name + Math.max(SAYS * says, NEAR * near, MORE * more);
         // Two shared ideas say more than one shared rare word.
         score *= 1 + 0.25 * (shared.length - 1);
         return { entry: d.entry, score: score, shared: shared, asked: stems.length };
@@ -57,5 +71,10 @@
     };
   }
 
-  root.OracleSearch = { create: createSearch, stem: stem, tokens: tokens };
+  // Some people will tell a box like this that they want to die. It reads a few plain
+  // English ways of saying so, and errs towards asking.
+  var IN_DANGER = /\b(kill(ing)? myself|suicid\w*|end(ing)? (my life|it all)|(want|wanted|wish|going) to die|(wish|better) (i was|i were|off) dead|don'?t want to (live|be alive|wake up|be here any ?more)|(hurt|cut|harm)(ing)? myself|self.?harm)\b/i;
+  function inDanger(text) { return IN_DANGER.test(text.replace(/\u2019/g, "'")); }
+
+  root.OracleSearch = { create: createSearch, stem: stem, tokens: tokens, inDanger: inDanger };
 })(typeof window === "undefined" ? globalThis : window);

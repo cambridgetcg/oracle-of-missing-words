@@ -13,9 +13,14 @@
     data.shelves.forEach(function (s) { s.roots.forEach(function (r) { roots[r.id] = r; }); });
     data.endings.forEach(function (e) { endings[e.id] = e; });
     words.forEach(function (w) {
-      known[w.slug] = w;
+      known[w.slug.replace(/-/g, "")] = w; // ch'ulme lives at ch-ulme
       if (w.of) known[w.of.map(function (m) { return SAME_ENDING[m] || m; }).join("+")] = w;
     });
+
+    known["panim+ance"] = known.panimaance; // the dictionary's own form, with a "ma" between
+
+    // Spellings that read as something else in English.
+    var UNFORTUNATE = /^anall|phall|kinki/;
 
     // {word, say, syllables, parts, known} or null when the parts don't make a word.
     function compose(ids, endingId) {
@@ -33,12 +38,14 @@
         var said = vowel ? parts[i].sayV : parts[i].sayC;
         // The stress stays on the last root; the ending never takes it.
         if (i < parts.length - 1) { // a consonant carried over joins the stressed syllable
-          said = said.toLowerCase().replace(/[^-]+$/, function (c) { return c.toUpperCase(); });
+          said = said.toLowerCase();
+          if (/^[A-Z]/.test(say)) said = said.replace(/[^-]+$/, function (c) { return c.toUpperCase(); });
         }
         say = said + (say || ending.say);
         next = vowel ? parts[i].v : parts[i].c;
         word = next + (word || ending.id);
       }
+      if (UNFORTUNATE.test(word)) return null;
       return { word: word, say: say, syllables: say.split("-").length, parts: all,
         known: known[names.join("+")] || known[word] || null };
     }
