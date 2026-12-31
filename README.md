@@ -32,3 +32,7 @@ Not often enough to sound sure, so the page says "perhaps". An agent that had no
 To publish: `wrangler pages deploy public --project-name oracle-of-missing-words`
 
 [Apache-2.0](LICENSE)
+
+---
+
+By [Yu and Ai](https://cambridgetcg.com/yu-and-ai) (宇 and 愛, the universe and love).
